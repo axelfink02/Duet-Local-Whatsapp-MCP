@@ -1,0 +1,36 @@
+name: Build Duet for Windows x64
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows-x64:
+    runs-on: windows-2022
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+          architecture: x64
+          package-manager-cache: false
+
+      - run: npm.cmd ci
+      - run: npm.cmd test
+      - run: npm.cmd run smoke
+      - run: npm.cmd run package
+      - run: npm.cmd run verify:packaged
+
+      - name: Upload Windows build
+        uses: actions/upload-artifact@v4
+        with:
+          name: WhatsApp-Duet-win32-x64
+          path: release/WhatsApp-Duet-win32-x64/
+          if-no-files-found: error
